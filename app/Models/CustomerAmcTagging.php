@@ -9,11 +9,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CustomerAmcTagging extends Model
 {
+    public const CUSTOMER_TYPES = ['in_warranty' => 'In Warranty', 'amc' => 'AMC', 'out_of_warranty' => 'Out Of Warranty', 'purchase' => 'Purchase'];
+
     protected $fillable = ['customer_type', 'customer_id', 'machine_id', 'amc_plan_id', 'service_count', 'payment_collected_by', 'paid_amount', 'payment_method', 'payment_remarks', 'start_date', 'end_date', 'created_by'];
 
     protected function casts(): array
     {
         return ['service_count' => 'integer', 'paid_amount' => 'decimal:2', 'start_date' => 'date', 'end_date' => 'date'];
+    }
+
+    public function getCustomerTypeLabelAttribute(): string
+    {
+        return self::CUSTOMER_TYPES[$this->customer_type] ?? 'Out Of Warranty';
     }
 
     public static function calculateEndDate(CarbonInterface $startDate, string $duration): CarbonInterface

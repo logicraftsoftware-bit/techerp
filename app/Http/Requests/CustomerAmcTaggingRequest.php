@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\CustomerAmcTagging;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,7 +21,7 @@ class CustomerAmcTaggingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'customer_type' => ['required', Rule::in(['in_warranty', 'amc', 'out_of_warranty'])],
+            'customer_type' => ['required', Rule::in(array_keys(CustomerAmcTagging::CUSTOMER_TYPES))],
             'customer_id' => ['required', 'integer', 'exists:customers,id'],
             'machine_id' => [
                 'required',
@@ -31,7 +32,7 @@ class CustomerAmcTaggingRequest extends FormRequest
             'service_count' => ['exclude_unless:customer_type,amc', 'required', 'integer', 'min:0', 'max:999'],
             'payment_collected_by' => ['required', Rule::in(['staff', 'technician'])],
             'paid_amount' => ['nullable', 'numeric', 'min:0'],
-            'payment_method' => ['nullable', Rule::in(['cash', 'upi', 'card', 'bank_transfer', 'cheque'])],
+            'payment_method' => ['nullable', Rule::in(['cash', 'upi', 'card', 'bank_transfer', 'cheque', 'no_option'])],
             'payment_remarks' => ['nullable', 'string', 'max:1000'],
             'start_date' => ['exclude_unless:customer_type,amc', 'required', 'date'],
         ];

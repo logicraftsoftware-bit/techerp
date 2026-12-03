@@ -19,7 +19,7 @@
 </style>
 @php
     $collectorOptions = [['id' => 'staff', 'label' => 'Payment collected by Staff'], ['id' => 'technician', 'label' => 'Payment collected by Technician']];
-    $paymentMethods = [['id' => 'cash', 'label' => 'Cash'], ['id' => 'upi', 'label' => 'UPI'], ['id' => 'card', 'label' => 'Card'], ['id' => 'bank_transfer', 'label' => 'Bank Transfer'], ['id' => 'cheque', 'label' => 'Cheque']];
+    $paymentMethods = [['id' => 'cash', 'label' => 'Cash'], ['id' => 'upi', 'label' => 'UPI'], ['id' => 'card', 'label' => 'Card'], ['id' => 'bank_transfer', 'label' => 'Bank Transfer'], ['id' => 'cheque', 'label' => 'Cheque'], ['id' => 'no_option', 'label' => 'No Option']];
 @endphp
 <form method="POST" action="{{ $tagging->exists ? route('customer-amc-taggings.update', $tagging) : route('customer-amc-taggings.store') }}" class="amc-tagging-form"
       x-data="amcTaggingForm(@js($plans), @js($machines->pluck('category', 'id')), @js(['customerType' => old('customer_type', $tagging->customer_type ?? 'amc'), 'machineId' => (string) old('machine_id', $tagging->machine_id), 'planId' => (string) old('amc_plan_id', $tagging->amc_plan_id), 'startDate' => old('start_date', $tagging->start_date?->format('Y-m-d')), 'paymentBy' => old('payment_collected_by', $tagging->payment_collected_by)]))"
@@ -31,7 +31,7 @@
         @include('master._searchable_select', ['name' => 'customer_id', 'label' => 'Choose Customer', 'options' => $customers, 'labelKey' => 'label', 'selected' => $tagging->customer_id, 'placeholder' => 'Search or select customer', 'required' => true])</div>
         @include('master._searchable_select', ['name' => 'machine_id', 'label' => 'Choose Machine from Machine Master', 'options' => $machines, 'labelKey' => 'label', 'selected' => $tagging->machine_id, 'placeholder' => 'Search by machine name, code or model', 'required' => true])
         <div><label class="form-label" for="machine-category">Category</label><input id="machine-category" type="text" :value="machineId ? (machineCategories[machineId] ?? 'Uncategorized') : ''" class="form-input bg-slate-50" placeholder="Select a machine" readonly></div>
-        <div><label class="form-label">Customer Type *</label><select name="customer_type" x-model="customerType" class="form-input" required><option value="in_warranty">In Warranty</option><option value="amc">AMC</option><option value="out_of_warranty">Out Of Warranty</option></select></div>
+        <div><label class="form-label">Customer Type *</label><select name="customer_type" x-model="customerType" class="form-input" required>@foreach(\App\Models\CustomerAmcTagging::CUSTOMER_TYPES as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></div>
         <div x-cloak x-show="customerType === 'amc'" class="contents"><fieldset :disabled="customerType !== 'amc'" class="contents">
         @include('master._searchable_select', ['name' => 'amc_plan_id', 'label' => 'Choose AMC Plan', 'options' => $plans, 'labelKey' => 'label', 'selected' => $tagging->amc_plan_id, 'placeholder' => 'Search or select AMC plan', 'required' => true])
         <div><label class="form-label">AMC Plan Price</label><input type="text" :value="formattedPlanPrice" class="form-input bg-slate-50 font-semibold" placeholder="Select an AMC plan" readonly></div>

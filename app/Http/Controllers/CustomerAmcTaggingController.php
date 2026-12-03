@@ -26,7 +26,7 @@ class CustomerAmcTaggingController extends Controller
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:150'],
             'customer_type' => ['array', 'max:500'],
-            'customer_type.*' => ['in:in_warranty,amc,out_of_warranty'],
+            'customer_type.*' => ['in:'.implode(',', array_keys(CustomerAmcTagging::CUSTOMER_TYPES))],
             'area' => ['array', 'max:500'],
             'area.*' => ['string', 'max:100'],
             'model' => ['array', 'max:500'],
@@ -63,7 +63,7 @@ class CustomerAmcTaggingController extends Controller
                 fputcsv($file, ['Customer', 'Customer Code', 'Mobile', 'Coverage Type', 'Area (City)', 'Machine', 'Model', 'AMC Plan', 'Plan Price', 'Services', 'Collection By', 'Paid Amount', 'Payment Method', 'Remarks', 'Start Date', 'End Date', 'Created Date', 'Category']);
                 foreach ($query->lazy(500) as $record) {
                     $row = [$record->customer->customer_name, $record->customer->customer_code, $record->customer->mobile,
-                        $record->customer_type === 'amc' ? 'AMC' : ($record->customer_type === 'in_warranty' ? 'In Warranty' : 'Out Of Warranty'),
+                        $record->customer_type_label,
                         $record->customer->city, $record->machine->machine_name, $record->machine->model,
                         $record->amcPlan?->plan_name, $record->amcPlan?->price, $record->service_count,
                         $record->payment_collected_by, $record->paid_amount, $record->payment_method, $record->payment_remarks,
