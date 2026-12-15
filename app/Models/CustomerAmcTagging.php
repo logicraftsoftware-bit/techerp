@@ -11,11 +11,13 @@ class CustomerAmcTagging extends Model
 {
     public const CUSTOMER_TYPES = ['in_warranty' => 'In Warranty', 'amc' => 'AMC', 'out_of_warranty' => 'Out Of Warranty', 'purchase' => 'Purchase'];
 
-    protected $fillable = ['customer_type', 'customer_id', 'machine_id', 'amc_plan_id', 'service_count', 'payment_collected_by', 'paid_amount', 'payment_method', 'payment_remarks', 'start_date', 'end_date', 'created_by'];
+    public const WARRANTY_TYPES = ['in_warranty', 'out_of_warranty'];
+
+    protected $fillable = ['customer_type', 'customer_id', 'machine_id', 'amc_plan_id', 'service_count', 'payment_collected_by', 'paid_amount', 'payment_method', 'payment_remarks', 'purchase_date', 'start_date', 'end_date', 'created_by'];
 
     protected function casts(): array
     {
-        return ['service_count' => 'integer', 'paid_amount' => 'decimal:2', 'start_date' => 'date', 'end_date' => 'date'];
+        return ['service_count' => 'integer', 'paid_amount' => 'decimal:2', 'purchase_date' => 'date', 'start_date' => 'date', 'end_date' => 'date'];
     }
 
     public function getCustomerTypeLabelAttribute(): string

@@ -160,6 +160,10 @@ class CustomerAmcTaggingController extends Controller
     private function payload(CustomerAmcTaggingRequest $request): array
     {
         $data = $request->validated();
+        if (! in_array($data['customer_type'], CustomerAmcTagging::WARRANTY_TYPES, true)) {
+            $data['purchase_date'] = null;
+        }
+
         if ($data['customer_type'] === 'amc') {
             $plan = AmcPlan::findOrFail($data['amc_plan_id']);
             $data['end_date'] = CustomerAmcTagging::calculateEndDate(Carbon::parse($data['start_date']), $plan->duration)->toDateString();

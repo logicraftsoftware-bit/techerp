@@ -34,6 +34,7 @@ class CustomerAmcTaggingRequest extends FormRequest
             'paid_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_method' => ['nullable', Rule::in(['cash', 'upi', 'card', 'bank_transfer', 'cheque', 'no_option'])],
             'payment_remarks' => ['nullable', 'string', 'max:1000'],
+            'purchase_date' => ['exclude_unless:customer_type,'.implode(',', CustomerAmcTagging::WARRANTY_TYPES), 'nullable', 'date_format:Y-m-d'],
             'start_date' => ['exclude_unless:customer_type,amc', 'required', 'date'],
         ];
     }

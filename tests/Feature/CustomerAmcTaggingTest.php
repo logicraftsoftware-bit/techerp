@@ -123,6 +123,31 @@ class CustomerAmcTaggingTest extends TestCase
         $this->assertDatabaseHas('customer_amc_taggings', ['paid_amount' => 500, 'payment_method' => 'cash', 'payment_remarks' => 'Collected on site']);
     }
 
+    public function test_purchase_date_is_saved_and_edited_only_for_warranty_types(): void
+    {
+        $this->actingAs($this->admin);
+        $data = [
+            'customer_id' => $this->customer->id, 'machine_id' => $this->machine->id,
+            'payment_collected_by' => 'staff', 'customer_type' => 'in_warranty',
+        ];
+        $this->get(route('customer-amc-taggings.create'))->assertOk()->assertSee('Purchase Date');
+        $this->post(route('customer-amc-taggings.store'), $data + ['purchase_date' => '2026-02-30'])
+            ->assertSessionHasErrors('purchase_date');
+        $this->post(route('customer-amc-taggings.store'), $data + ['purchase_date' => '2026-02-20'])
+            ->assertSessionHasNoErrors();
+        $tagging = CustomerAmcTagging::sole();
+        $this->get(route('customer-amc-taggings.edit', $tagging))->assertOk()->assertSee('value="2026-02-20"', false);
+
+        $url = route('customer-amc-taggings.update', $tagging);
+        $data['customer_type'] = 'out_of_warranty';
+        $this->put($url, $data + ['purchase_date' => '2025-01-10'])->assertSessionHasNoErrors();
+        $this->assertSame('2025-01-10', $tagging->refresh()->purchase_date->toDateString());
+
+        $data['customer_type'] = 'purchase';
+        $this->put($url, $data + ['purchase_date' => '2025-01-10'])->assertSessionHasNoErrors();
+        $this->assertNull($tagging->refresh()->purchase_date);
+    }
+
     public function test_non_amc_customer_types_do_not_require_amc_details(): void
     {
         foreach (['in_warranty', 'out_of_warranty'] as $type) {

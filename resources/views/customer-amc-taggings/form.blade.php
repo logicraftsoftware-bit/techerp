@@ -32,6 +32,11 @@
         @include('master._searchable_select', ['name' => 'machine_id', 'label' => 'Choose Machine from Machine Master', 'options' => $machines, 'labelKey' => 'label', 'selected' => $tagging->machine_id, 'placeholder' => 'Search by machine name, code or model', 'required' => true])
         <div><label class="form-label" for="machine-category">Category</label><input id="machine-category" type="text" :value="machineId ? (machineCategories[machineId] ?? 'Uncategorized') : ''" class="form-input bg-slate-50" placeholder="Select a machine" readonly></div>
         <div><label class="form-label">Customer Type *</label><select name="customer_type" x-model="customerType" class="form-input" required>@foreach(\App\Models\CustomerAmcTagging::CUSTOMER_TYPES as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></div>
+        <div x-cloak x-show="isWarranty">
+            <label class="form-label" for="purchase-date">Purchase Date</label>
+            <input type="date" id="purchase-date" name="purchase_date" class="form-input" :disabled="!isWarranty"
+                   value="{{ old('purchase_date', $tagging->purchase_date?->format('Y-m-d')) }}">
+        </div>
         <div x-cloak x-show="customerType === 'amc'" class="contents"><fieldset :disabled="customerType !== 'amc'" class="contents">
         @include('master._searchable_select', ['name' => 'amc_plan_id', 'label' => 'Choose AMC Plan', 'options' => $plans, 'labelKey' => 'label', 'selected' => $tagging->amc_plan_id, 'placeholder' => 'Search or select AMC plan', 'required' => true])
         <div><label class="form-label">AMC Plan Price</label><input type="text" :value="formattedPlanPrice" class="form-input bg-slate-50 font-semibold" placeholder="Select an AMC plan" readonly></div>
@@ -61,6 +66,7 @@ function amcTaggingForm(plans, machineCategories, initial) {
     return {
         customerType: initial.customerType || 'amc', plans, planId: initial.planId || '', startDate: initial.startDate || '', paymentBy: initial.paymentBy || '',
         machineCategories, machineId: initial.machineId,
+        get isWarranty() { return @js(\App\Models\CustomerAmcTagging::WARRANTY_TYPES).includes(this.customerType); },
         selectChanged(detail) {
             if (detail.name === 'machine_id') this.machineId = detail.value;
             if (detail.name === 'amc_plan_id') this.planId = detail.value;
