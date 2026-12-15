@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\WorkAssignment;
+use App\Support\ListExport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class WorkStatusController extends Controller
 {
@@ -16,9 +18,16 @@ class WorkStatusController extends Controller
         $this->middleware('permission:work-status,update')->only(['update']);
     }
 
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
-        $records = WorkAssignment::with(['serviceRequest.customer', 'technician'])->when($request->status, fn ($q, $status) => $q->where('status', $status))->latest('scheduled_date')->paginate(15)->withQueryString();
+        $query = WorkAssignment::when($request->filled('technician_id'), fn ($q) => $q->where('technician_id', $request->integer('technician_id')))
+            ->with(['serviceRequest.customer', 'serviceRequest.machine', 'technician'])->when($request->status, fn ($q, $status) => $q->where('status', $status))->latest('scheduled_date');
+
+        if ($request->filled('export')) {
+            return ListExport::assignments($query, $request->query('export'), 'Work Status');
+        }
+
+        $records = $query->paginate(15)->withQueryString();
 
         return view('work-status.index', compact('records'));
     }

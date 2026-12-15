@@ -1,6 +1,10 @@
 @extends('layouts.app',['title'=>'Job Cards Calendar'])
 @section('content')
-<div x-data="{open:false,day:'',jobs:[]}" class="relative"><div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><h2 class="text-2xl font-bold">Job Cards Calendar</h2><p class="text-sm text-slate-500">Click any scheduled date to view its work list.</p></div><form><input type="month" name="month" value="{{ $month }}" class="form-input" onchange="this.form.submit()"></form></div>
+<div x-data="{open:false,day:'',jobs:[]}" class="relative"><div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><h2 class="text-2xl font-bold">Job Cards Calendar</h2><p class="text-sm text-slate-500">Click any scheduled date to view its work list.</p></div></div>
+<form method="get" class="card mb-5 grid gap-3 p-4" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr))">
+    <input type="month" name="month" value="{{ $month }}" class="form-input" onchange="this.form.submit()">
+    @include('shared.technician-filter')
+</form>
 <section class="card overflow-hidden"><div class="grid grid-cols-7 border-b bg-slate-50 text-center text-xs font-semibold uppercase text-slate-500 dark:bg-slate-800">@foreach(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] as $day)<div class="p-3">{{ $day }}</div>@endforeach</div><div class="grid grid-cols-7">
 @for($blank=0;$blank<$start->dayOfWeek;$blank++)<div class="min-h-28 border-b border-r border-slate-100 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-950/30"></div>@endfor
 @for($day=1;$day<=$start->daysInMonth;$day++)@php $date=$start->copy()->day($day)->format('Y-m-d'); $jobs=$byDate->get($date,collect()); @endphp

@@ -11,12 +11,14 @@ use App\Models\MachineStockTransaction;
 use App\Models\ServiceRequest;
 use App\Models\Technician;
 use App\Models\User;
+use App\Support\ListExport;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class ServiceRequestController extends Controller
 {
@@ -27,18 +29,23 @@ class ServiceRequestController extends Controller
         $this->middleware('permission:service-requests,delete')->only(['destroy']);
     }
 
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
-        $records = ServiceRequest::with(['customer', 'machine'])
+        $query = ServiceRequest::forTechnician($request->integer('technician_id'))
+            ->with(['customer', 'machine'])
             ->when($request->search, fn ($query, $search) => $query->where(fn ($query) => $query
                 ->where('request_code', 'like', "%{$search}%")
                 ->orWhere('subject', 'like', "%{$search}%")
                 ->orWhereHas('customer', fn ($customer) => $customer->where('customer_name', 'like', "%{$search}%"))))
             ->when($request->request_type, fn ($query, $type) => $query->where('request_type', $type))
             ->when($request->status, fn ($query, $status) => $query->where('status', $status))
-            ->latest()
-            ->paginate(15)
-            ->withQueryString();
+            ->latest();
+
+        if ($request->filled('export')) {
+            return ListExport::requests($query, $request->query('export'), 'Service Requests');
+        }
+
+        $records = $query->paginate(15)->withQueryString();
 
         return view('service-requests.index', compact('records'));
     }

@@ -8,12 +8,13 @@ use App\Models\ServiceRequest;
 use App\Models\Technician;
 use App\Models\WorkAssignment;
 use App\Notifications\JobAssigned;
+use App\Support\ListExport;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 class WorkAssignmentController extends Controller
@@ -26,12 +27,19 @@ class WorkAssignmentController extends Controller
         $this->middleware('permission:assignments,delete')->only(['destroy']);
     }
 
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
-        $records = WorkAssignment::with(['serviceRequest.customer', 'serviceRequest.machine', 'technician', 'skill'])
+        $query = WorkAssignment::when($request->filled('technician_id'), fn ($q) => $q->where('technician_id', $request->integer('technician_id')))
+            ->with(['serviceRequest.customer', 'serviceRequest.machine', 'technician', 'skill'])
             ->when($request->search, fn ($query, $search) => $query->where(fn ($query) => $query->where('assignment_code', 'like', "%{$search}%")->orWhereHas('technician', fn ($q) => $q->where('name', 'like', "%{$search}%"))->orWhereHas('serviceRequest', fn ($q) => $q->where('request_code', 'like', "%{$search}%"))))
             ->when($request->status, fn ($query, $status) => $query->where('status', $status))
-            ->orderByDesc('scheduled_date')->orderByDesc('start_time')->paginate(15)->withQueryString();
+            ->orderByDesc('scheduled_date')->orderByDesc('start_time');
+
+        if ($request->filled('export')) {
+            return ListExport::assignments($query, $request->query('export'), 'Work Assignments');
+        }
+
+        $records = $query->paginate(15)->withQueryString();
 
         return view('work-assignments.index', compact('records'));
     }

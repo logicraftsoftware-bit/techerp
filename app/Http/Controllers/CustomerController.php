@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CustomerRequest;
 use App\Models\Customer;
 use App\Models\Technician;
+use App\Support\ListExport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class CustomerController extends Controller
 {
@@ -20,11 +22,22 @@ class CustomerController extends Controller
         $this->middleware('permission:customers,delete')->only(['destroy']);
     }
 
-    public function index(Request $r): View
+    public function index(Request $request): View|Response
     {
-        $records = Customer::with('referredBy')->withCount(['contacts', 'machines'])->when($r->search, fn ($q, $s) => $q->where(fn ($q) => $q->where('customer_name', 'like', "%$s%")->orWhere('customer_code', 'like', "%$s%")->orWhere('mobile', 'like', "%$s%")))->latest()->paginate(15)->withQueryString();
+        $query = Customer::with('referredBy')->withCount(['contacts', 'machines'])->when($request->search, fn ($q, $s) => $q->where(fn ($q) => $q->where('customer_name', 'like', "%$s%")->orWhere('customer_code', 'like', "%$s%")->orWhere('mobile', 'like', "%$s%")))
+            ->when($request->filled('city'), fn ($q) => $q->where('city', $request->string('city')->trim()->toString()))
+            ->when($request->filled('state'), fn ($q) => $q->where('state', $request->string('state')->trim()->toString()))
+            ->latest();
 
-        return view('master.customers.index', compact('records'));
+        if ($request->filled('export')) {
+            return ListExport::customers($query, $request->query('export'), 'Customers');
+        }
+
+        $records = $query->paginate(15)->withQueryString();
+        $cities = Customer::whereNotNull('city')->distinct()->orderBy('city')->pluck('city')->filter();
+        $states = Customer::whereNotNull('state')->distinct()->orderBy('state')->pluck('state')->filter();
+
+        return view('master.customers.index', compact('records', 'cities', 'states'));
     }
 
     public function create(): View

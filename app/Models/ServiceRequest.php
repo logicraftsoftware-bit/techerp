@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -67,6 +68,15 @@ class ServiceRequest extends Model
     public function amcPlans(): BelongsToMany
     {
         return $this->belongsToMany(AmcPlan::class)->withTimestamps();
+    }
+
+    public function scopeForTechnician(Builder $query, int $technicianId): Builder
+    {
+        $match = fn ($assignments) => $assignments->when($technicianId, fn ($q) => $q->where('technician_id', $technicianId));
+
+        return $query->when($technicianId, fn ($q) => $q->whereHas('workAssignments', $match))
+            ->withCount(['workAssignments' => $match])
+            ->with(['workAssignments' => fn ($q) => $match($q)->with('technician')]);
     }
 
     public function workAssignments(): HasMany

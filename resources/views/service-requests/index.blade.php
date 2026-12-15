@@ -6,12 +6,13 @@
     <a href="{{ route('service-requests.create') }}" class="btn-primary">+ Create Service Request</a>
 </div>
 
-<form class="card mb-5 grid gap-3 p-4 md:grid-cols-4">
+<form method="get" class="card mb-5 grid gap-3 p-4" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr))">
     <input name="search" value="{{ request('search') }}" class="form-input" placeholder="Request ID, customer or subject">
     <select name="request_type" class="form-input"><option value="">All request types</option><option value="new_installation" @selected(request('request_type') === 'new_installation')>New Installation</option><option value="existing_service" @selected(request('request_type') === 'existing_service')>Existing Machine</option></select>
     <select name="status" class="form-input"><option value="">All statuses</option>@foreach(['open' => 'Open', 'scheduled' => 'Scheduled', 'in_progress' => 'In Progress', 'completed' => 'Completed', 'cancelled' => 'Cancelled'] as $value => $label)<option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>@endforeach</select>
-    <div class="flex gap-2"><button class="btn-primary flex-1">Filter</button><a href="{{ route('service-requests.index') }}" class="btn-secondary">Reset</a></div>
+    @include('shared.technician-filter')
 </form>
+
 
 <div class="card overflow-x-auto">
     <table class="w-full text-left text-sm">
@@ -19,7 +20,8 @@
         <tbody class="divide-y">
         @forelse($records as $record)
             <tr>
-                <td class="p-4"><a href="{{ route('service-requests.show', $record) }}" class="font-semibold text-blue-600">{{ $record->request_code }}</a><div class="mt-1 text-slate-700">{{ $record->subject }}</div></td>
+                <td class="p-4"><a href="{{ route('service-requests.show', $record) }}" class="font-semibold text-blue-600">{{ $record->request_code }}</a><div class="mt-1 text-slate-700">{{ $record->subject }}</div>
+                    <div class="text-xs text-slate-500">{{ $record->workAssignments->pluck('technician.name')->unique()->implode(', ') }}</div></td>
                 <td class="p-4"><span class="font-medium">{{ $record->customer?->customer_name ?? 'Deleted customer' }}</span><div class="text-xs text-slate-400">{{ $record->customer?->mobile }}</div></td>
                 <td class="p-4">{{ str($record->service_type)->replace('_', ' ')->title() }}<div class="text-xs text-slate-400">{{ $record->machine?->machine_name ?? $record->product_name }}</div></td>
                 <td class="p-4"><span class="status-badge {{ $record->priority === 'urgent' ? 'status-danger' : ($record->priority === 'high' ? 'status-warning' : 'status-muted') }}">{{ ucfirst($record->priority) }}</span></td>
