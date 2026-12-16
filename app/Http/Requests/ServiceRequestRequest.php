@@ -35,7 +35,7 @@ class ServiceRequestRequest extends FormRequest
             'complaint' => ['nullable', 'string'],
             'priority' => ['required', Rule::in(['low', 'normal', 'high', 'urgent'])],
             'preferred_date' => ['nullable', 'date'],
-            'preferred_time' => ['nullable', 'date_format:H:i'],
+            'preferred_time' => ['nullable', 'date_format:H:i,H:i:s'],
             'service_address' => ['required', 'string'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],

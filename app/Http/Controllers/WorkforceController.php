@@ -44,7 +44,7 @@ class WorkforceController extends Controller
 
     public function saveAttendance(Request $request)
     {
-        $data = $request->validate(['attendance_date' => 'required|date', 'attendance' => 'required|array', 'attendance.*.status' => ['required', Rule::in(['present', 'absent', 'leave', 'half_day', 'weekly_off'])], 'attendance.*.check_in' => 'nullable|date_format:H:i', 'attendance.*.check_out' => 'nullable|date_format:H:i', 'attendance.*.overtime_hours' => 'nullable|numeric|min:0|max:24', 'attendance.*.remarks' => 'nullable|max:500']);
+        $data = $request->validate(['attendance_date' => 'required|date', 'attendance' => 'required|array', 'attendance.*.status' => ['required', Rule::in(['present', 'absent', 'leave', 'half_day', 'weekly_off'])], 'attendance.*.check_in' => 'nullable|date_format:H:i,H:i:s', 'attendance.*.check_out' => 'nullable|date_format:H:i,H:i:s', 'attendance.*.overtime_hours' => 'nullable|numeric|min:0|max:24', 'attendance.*.remarks' => 'nullable|max:500']);
         foreach ($data['attendance'] as $key => $row) {
             [$type, $id] = $this->splitStaffKey($key);
             Attendance::updateOrCreate(['technician_id' => $type === 'technician' ? $id : null, 'user_id' => $type === 'user' ? $id : null, 'attendance_date' => $data['attendance_date']], ['attendance_status' => $row['status'], 'check_in' => $row['check_in'] ?? null, 'check_out' => $row['check_out'] ?? null, 'overtime_hours' => $row['overtime_hours'] ?? 0, 'remarks' => $row['remarks'] ?? null, 'marked_by' => $request->user()->id]);
