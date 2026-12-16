@@ -14,14 +14,14 @@
         .header .right { width: 50%; text-align: right; }
         .logo-ihhh { height: 8.5mm; }
         .logo-brand { max-width: 22mm; max-height: 9mm; }
-        .photo, .initials { display: block; margin: 2mm auto 1.5mm; width: 25mm; height: 29mm; border: .3mm solid #999; object-fit: cover; }
-        .initials { line-height: 29mm; background: #f1f1f1; color: #555; font-size: 10mm; font-weight: bold; }
+        .photo, .initials { display: block; margin: 2mm auto 1.5mm; width: 23mm; height: 27mm; border: .3mm solid #999; object-fit: cover; }
+        .initials { line-height: 27mm; background: #f1f1f1; color: #555; font-size: 10mm; font-weight: bold; }
         .name { margin: 0 2mm; height: 8.6mm; overflow: hidden; font-size: 3.6mm; line-height: 4.3mm; font-weight: bold; text-transform: uppercase; }
         .designation { margin-top: .4mm; font-size: 3.2mm; line-height: 4mm; }
         .blood { font-size: 3.2mm; line-height: 4mm; }
-        .validity { margin-top: 1.6mm; font-size: 3.2mm; line-height: 4mm; }
-        .bottom { position: absolute; left: 2mm; right: 2mm; bottom: 1.5mm; padding-top: 1.5mm; border-top: .3mm solid #ccc; }
-        .bottom .company { font-size: 2.6mm; line-height: 3.2mm; font-weight: bold; text-transform: uppercase; }
+        .validity { margin-top: 1mm; font-size: 3.2mm; line-height: 4mm; }
+        .bottom { position: absolute; left: 2mm; right: 2mm; bottom: 1.5mm; padding-top: 1.2mm; border-top: .3mm solid #ccc; }
+        .bottom .company { white-space: nowrap; font-size: 2.2mm; line-height: 3mm; font-weight: bold; text-transform: uppercase; }
         .bottom .sub { font-size: 2.3mm; line-height: 3mm; }
     </style>
 </head>
