@@ -85,15 +85,15 @@
     </section>
 </div>
 
-<div id="idCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" onclick="if(event.target===this)closeIdCardModal()">
-    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-        <div class="mb-1 flex items-center justify-between"><h3 class="text-lg font-bold">Select brand for ID card</h3><button type="button" class="text-2xl leading-none text-slate-400" onclick="closeIdCardModal()">&times;</button></div>
-        <p class="mb-5 text-sm text-slate-500">The selected brand logo will appear on the right side of the ID card.</p>
-        <div class="grid grid-cols-3 gap-3">
+<div id="idCardModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,23,42,.6);padding:16px;" onclick="if(event.target===this)closeIdCardModal()">
+    <div style="width:100%;max-width:460px;background:#fff;border-radius:16px;padding:22px;box-shadow:0 20px 40px rgba(0,0,0,.25);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;"><h3 style="font-size:17px;font-weight:700;margin:0;">Select brand for ID card</h3><button type="button" onclick="closeIdCardModal()" style="font-size:24px;line-height:1;color:#94a3b8;background:none;border:0;cursor:pointer;">&times;</button></div>
+        <p style="margin:0 0 16px;font-size:13px;color:#64748b;">The selected brand logo will appear on the right side of the ID card.</p>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
             @foreach(['kutchina' => ['Kutchina', 'id-kutchina.png'], 'propello' => ['Propello', 'id-propello.png'], 'eureka-forbes' => ['Eureka Forbes', 'id-eureka-forbes.png']] as $key => [$label, $file])
-                <button type="button" onclick="chooseIdCardBrand('{{ $key }}')" class="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-3 hover:border-blue-500 hover:bg-blue-50">
-                    <span class="flex h-16 w-full items-center justify-center"><img src="{{ asset('images/'.$file) }}" alt="{{ $label }}" class="max-h-16 max-w-full object-contain"></span>
-                    <span class="text-sm font-semibold">{{ $label }}</span>
+                <button type="button" onclick="chooseIdCardBrand('{{ $key }}')" onmouseover="this.style.borderColor='#2563eb'" onmouseout="this.style.borderColor='#e2e8f0'" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 8px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;cursor:pointer;">
+                    <span style="display:flex;align-items:center;justify-content:center;width:100%;height:56px;overflow:hidden;"><img src="{{ asset('images/'.$file) }}" alt="{{ $label }}" style="max-width:100%;max-height:56px;object-fit:contain;display:block;"></span>
+                    <span style="font-size:12px;font-weight:600;color:#334155;">{{ $label }}</span>
                 </button>
             @endforeach
         </div>
@@ -102,8 +102,8 @@
 <script>
     var idCardMode = 'download';
     var idCardUrl = @json(route('technicians.id-card', $technician));
-    function openIdCardModal(mode) { idCardMode = mode; var m = document.getElementById('idCardModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
-    function closeIdCardModal() { var m = document.getElementById('idCardModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function openIdCardModal(mode) { idCardMode = mode; var m = document.getElementById('idCardModal'); m.style.display = 'flex'; }
+    function closeIdCardModal() { var m = document.getElementById('idCardModal'); m.style.display = 'none'; }
     function chooseIdCardBrand(brand) {
         var url = idCardUrl + '?brand=' + encodeURIComponent(brand) + (idCardMode === 'print' ? '&print=1' : '');
         closeIdCardModal();
