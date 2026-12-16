@@ -81,7 +81,7 @@ class TechnicianController extends Controller
         $photo = null;
 
         if ($technician->profile_photo && Storage::disk('public')->exists($technician->profile_photo)) {
-            $photo = 'data:'.(Storage::disk('public')->mimeType($technician->profile_photo) ?: 'image/jpeg').';base64,'.base64_encode(Storage::disk('public')->get($technician->profile_photo));
+            $photo = $this->photoDataUri(Storage::disk('public')->get($technician->profile_photo), Storage::disk('public')->mimeType($technician->profile_photo) ?: 'image/jpeg');
         }
 
         $pdf = Pdf::loadView('master.technicians.id-card', compact('technician', 'logo', 'photo', 'brandName', 'brandLogo'))
@@ -148,6 +148,36 @@ class TechnicianController extends Controller
         }
 
         return $data;
+    }
+
+    /** dompdf only reads JPEG/PNG/GIF, so convert other formats (AVIF, WebP...) to PNG. */
+    private function photoDataUri(string $bytes, string $mime): ?string
+    {
+        if (in_array($mime, ['image/jpeg', 'image/png', 'image/gif'], true)) {
+            return 'data:'.$mime.';base64,'.base64_encode($bytes);
+        }
+
+        try {
+            if (class_exists(\Imagick::class)) {
+                $image = new \Imagick();
+                $image->readImageBlob($bytes);
+                $image->setImageFormat('png');
+
+                return 'data:image/png;base64,'.base64_encode($image->getImageBlob());
+            }
+        } catch (\Throwable $e) {
+            // fall through to GD
+        }
+
+        $gd = function_exists('imagecreatefromstring') ? @imagecreatefromstring($bytes) : false;
+        if ($gd) {
+            ob_start();
+            imagepng($gd);
+
+            return 'data:image/png;base64,'.base64_encode(ob_get_clean());
+        }
+
+        return null;
     }
 
     private function dataUri(string $path, string $mime): string

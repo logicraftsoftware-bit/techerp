@@ -11,7 +11,7 @@
         <div class="grid gap-5 md:grid-cols-2">
             <div><label class="form-label">Employee ID</label><input class="form-input bg-slate-50" value="{{ $technician->employee_code ?: 'Auto-generated after saving' }}" readonly><p class="mt-1 text-xs text-slate-400">First two letters of name + six random digits</p></div>
             @include('master._field', ['model' => $technician, 'name' => 'name', 'label' => 'Name', 'required' => true])
-            <div><label class="form-label">Photo</label><input type="file" name="profile_photo" class="form-input" accept="image/*"><p class="mt-1 text-xs text-slate-400">Any image format, maximum 4 MB.</p></div>
+            <div><label class="form-label">Photo</label><input type="file" name="profile_photo" class="form-input" accept="image/*" onchange="convertPhotoToJpeg(this)"><p class="mt-1 text-xs text-slate-400">Any image format, maximum 4 MB.</p></div>
             @include('master._field', ['model' => $technician, 'name' => 'gender', 'label' => 'Gender', 'type' => 'select', 'required' => true, 'options' => ['' => 'Select', 'male' => 'Male', 'female' => 'Female', 'other' => 'Other']])
             @include('master._field', ['model' => $technician, 'name' => 'date_of_birth', 'label' => 'Date of Birth', 'type' => 'date'])
             @include('master._field', ['model' => $technician, 'name' => 'mobile', 'label' => 'Mobile Number', 'required' => true])
@@ -80,4 +80,23 @@
 
     <div class="mt-6 flex justify-end gap-3"><a href="{{ route('technicians.index') }}" class="btn-secondary">Cancel</a><button class="btn-primary">Save Technician</button></div>
 </form>
+<script>
+    // Browsers can read AVIF/WebP etc.; convert to JPEG so the ID card PDF can use the photo.
+    function convertPhotoToJpeg(input) {
+        var file = input.files[0];
+        if (!file || ['image/jpeg', 'image/png'].indexOf(file.type) !== -1) { return; }
+        var img = new Image(), url = URL.createObjectURL(file);
+        img.onload = function () {
+            var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+            var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0);
+            c.toBlob(function (blob) {
+                if (!blob) { return; }
+                var dt = new DataTransfer();
+                dt.items.add(new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }));
+                input.files = dt.files; URL.revokeObjectURL(url);
+            }, 'image/jpeg', 0.92);
+        };
+        img.src = url;
+    }
+</script>
 @endsection
