@@ -16,7 +16,7 @@
             @include('master._field', ['model' => $technician, 'name' => 'date_of_birth', 'label' => 'Date of Birth', 'type' => 'date'])
             @include('master._field', ['model' => $technician, 'name' => 'mobile', 'label' => 'Mobile Number', 'required' => true])
             @include('master._field', ['model' => $technician, 'name' => 'emergency_contact', 'label' => 'Emergency Contact Number'])
-            @include('master._field', ['model' => $technician, 'name' => 'blood_group', 'label' => 'Blood Group', 'type' => 'select', 'required' => true, 'options' => ['' => 'Select', 'A+' => 'A+', 'A-' => 'A-', 'B+' => 'B+', 'B-' => 'B-', 'AB+' => 'AB+', 'AB-' => 'AB-', 'O+' => 'O+', 'O-' => 'O-']])
+            @include('master._field', ['model' => $technician, 'name' => 'blood_group', 'label' => 'Blood Group', 'type' => 'select', 'options' => ['' => 'Select', 'A+' => 'A+', 'A-' => 'A-', 'B+' => 'B+', 'B-' => 'B-', 'AB+' => 'AB+', 'AB-' => 'AB-', 'O+' => 'O+', 'O-' => 'O-']])
             @include('master._field', ['model' => $technician, 'name' => 'email', 'label' => 'Email', 'type' => 'email'])
             @include('master._field', ['model' => $technician, 'name' => 'address', 'label' => 'Address', 'type' => 'textarea', 'wide' => true])
             @include('master._field', ['model' => $technician, 'name' => 'city', 'label' => 'City'])

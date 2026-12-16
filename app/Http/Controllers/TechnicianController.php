@@ -70,13 +70,21 @@ class TechnicianController extends Controller
     {
         $technician->load(['departmentMaster']);
         $logo = $this->dataUri(public_path('images/fieldservice-logo.png'), 'image/png');
+        $brands = [
+            'kutchina' => ['Kutchina', 'id-kutchina.png'],
+            'propello' => ['Propello', 'id-propello.png'],
+            'eureka-forbes' => ['Eureka Forbes', 'id-eureka-forbes.png'],
+        ];
+        abort_unless(isset($brands[$request->query('brand')]), 404);
+        [$brandName, $brandFile] = $brands[$request->query('brand')];
+        $brandLogo = $this->dataUri(public_path('images/'.$brandFile), 'image/png');
         $photo = null;
 
         if ($technician->profile_photo && Storage::disk('public')->exists($technician->profile_photo)) {
             $photo = 'data:'.(Storage::disk('public')->mimeType($technician->profile_photo) ?: 'image/jpeg').';base64,'.base64_encode(Storage::disk('public')->get($technician->profile_photo));
         }
 
-        $pdf = Pdf::loadView('master.technicians.id-card', compact('technician', 'logo', 'photo'))
+        $pdf = Pdf::loadView('master.technicians.id-card', compact('technician', 'logo', 'photo', 'brandName', 'brandLogo'))
             ->setPaper([0, 0, 153.07, 243.78]);
 
         if ($request->boolean('print')) {
