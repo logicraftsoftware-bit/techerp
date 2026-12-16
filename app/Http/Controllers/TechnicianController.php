@@ -66,7 +66,7 @@ class TechnicianController extends Controller
         return Storage::disk('public')->response($technician->profile_photo, basename($technician->profile_photo), [], 'inline');
     }
 
-    public function idCard(Technician $technician): Response
+    public function idCard(Request $request, Technician $technician): Response
     {
         $technician->load(['departmentMaster']);
         $logo = $this->dataUri(public_path('images/fieldservice-logo.png'), 'image/png');
@@ -76,9 +76,14 @@ class TechnicianController extends Controller
             $photo = 'data:'.(Storage::disk('public')->mimeType($technician->profile_photo) ?: 'image/jpeg').';base64,'.base64_encode(Storage::disk('public')->get($technician->profile_photo));
         }
 
-        return Pdf::loadView('master.technicians.id-card', compact('technician', 'logo', 'photo'))
-            ->setPaper([0, 0, 153.07, 243.78])
-            ->download($technician->employee_code.'-id-card.pdf');
+        $pdf = Pdf::loadView('master.technicians.id-card', compact('technician', 'logo', 'photo'))
+            ->setPaper([0, 0, 153.07, 243.78]);
+
+        if ($request->boolean('print')) {
+            return $pdf->stream($technician->employee_code.'-id-card.pdf');
+        }
+
+        return $pdf->download($technician->employee_code.'-id-card.pdf');
     }
 
     public function edit(Technician $technician): View
