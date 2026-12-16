@@ -36,7 +36,7 @@ class Technician extends Authenticatable
 
     protected function casts(): array
     {
-        return ['date_of_birth' => 'date', 'joining_date' => 'date', 'monthly_salary' => 'decimal:2', 'daily_salary' => 'decimal:2', 'hourly_rate' => 'decimal:2', 'overtime_rate' => 'decimal:2', 'monthly_paid_leave_days' => 'integer'];
+        return ['date_of_birth' => 'date', 'joining_date' => 'date', 'id_card_valid_till' => 'date', 'monthly_salary' => 'decimal:2', 'daily_salary' => 'decimal:2', 'hourly_rate' => 'decimal:2', 'overtime_rate' => 'decimal:2', 'monthly_paid_leave_days' => 'integer'];
     }
 
     public function manager(): BelongsTo

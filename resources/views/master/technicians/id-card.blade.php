@@ -35,8 +35,8 @@
     <div class="department">{{ $technician->departmentMaster?->department_name ?? $technician->getAttribute('department') }}</div>
     <div class="bottom">
         <div class="employee-id">ID: {{ $technician->employee_code }}</div>
-        <div class="validity">Valid Thru: {{ $technician->joining_date?->copy()->addYears(2)->format('F Y') }}</div>
-        <div class="mobile">Mobile: {{ $technician->mobile }}</div>
+        <div class="validity">Valid Thru: {{ $technician->id_card_valid_till?->format('d M Y') ?? $technician->joining_date?->copy()->addYears(2)->format('F Y') }}</div>
+        <div class="mobile">Mobile: {{ $technician->mobile }}@if($technician->blood_group) &nbsp;|&nbsp; Blood: {{ $technician->blood_group }}@endif</div>
     </div>
 </div>
 </body>

@@ -23,6 +23,7 @@
                 'Gender' => str($technician->gender)->title(),
                 'Date of Birth' => $technician->date_of_birth?->format('d M Y'),
                 'Mobile Number' => $technician->mobile,
+                'Blood Group' => $technician->blood_group,
                 'Emergency Contact Number' => $technician->emergency_contact,
                 'Email' => $technician->email,
                 'Address' => $technician->address,
@@ -40,6 +41,7 @@
         <div class="mt-5 grid gap-5 sm:grid-cols-2">
             @foreach([
                 'Joining Date' => $technician->joining_date?->format('d M Y'),
+                'ID Card Valid Till' => $technician->id_card_valid_till?->format('d M Y'),
                 'Department' => $technician->departmentMaster?->department_name ?? $technician->getAttribute('department'),
                 'Designation' => $technician->designation,
                 'Reporting Manager' => $technician->manager?->name ?? $technician->reportingUser?->name,

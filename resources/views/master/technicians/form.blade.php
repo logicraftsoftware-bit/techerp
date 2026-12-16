@@ -16,6 +16,7 @@
             @include('master._field', ['model' => $technician, 'name' => 'date_of_birth', 'label' => 'Date of Birth', 'type' => 'date'])
             @include('master._field', ['model' => $technician, 'name' => 'mobile', 'label' => 'Mobile Number', 'required' => true])
             @include('master._field', ['model' => $technician, 'name' => 'emergency_contact', 'label' => 'Emergency Contact Number'])
+            @include('master._field', ['model' => $technician, 'name' => 'blood_group', 'label' => 'Blood Group', 'type' => 'select', 'required' => true, 'options' => ['' => 'Select', 'A+' => 'A+', 'A-' => 'A-', 'B+' => 'B+', 'B-' => 'B-', 'AB+' => 'AB+', 'AB-' => 'AB-', 'O+' => 'O+', 'O-' => 'O-']])
             @include('master._field', ['model' => $technician, 'name' => 'email', 'label' => 'Email', 'type' => 'email'])
             @include('master._field', ['model' => $technician, 'name' => 'address', 'label' => 'Address', 'type' => 'textarea', 'wide' => true])
             @include('master._field', ['model' => $technician, 'name' => 'city', 'label' => 'City'])
@@ -29,6 +30,7 @@
         <h3 class="mb-5 font-bold">Employment</h3>
         <div class="grid gap-5 md:grid-cols-2">
             @include('master._field', ['model' => $technician, 'name' => 'joining_date', 'label' => 'Joining Date', 'type' => 'date', 'required' => true])
+            @include('master._field', ['model' => $technician, 'name' => 'id_card_valid_till', 'label' => 'ID Card Valid Till', 'type' => 'date', 'required' => true])
             <div><label class="form-label">Department</label><select class="form-input" name="department_id"><option value="">Select department</option>@foreach($departments as $department)<option value="{{ $department->id }}" @selected(old('department_id', $technician->department_id) == $department->id)>{{ $department->department_name }}</option>@endforeach</select></div>
             @include('master._field', ['model' => $technician, 'name' => 'designation', 'label' => 'Designation'])
             @php $selectedManager = old('reporting_manager', $technician->reporting_manager_id ? 'technician:'.$technician->reporting_manager_id : ($technician->reporting_user_id ? 'user:'.$technician->reporting_user_id : '')); @endphp
